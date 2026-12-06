@@ -1,0 +1,41 @@
+# Agent tooling (Claude Code): skills, commands, settings, dan policy agent.
+# Tidak relevan untuk pengguna repo, jadi tidak ikut di-commit.
+.claude/
+CLAUDE.md
+
+# Paket referensi eksternal dan prototipe UI statis Week 11 (bukan deliverable utama Week 12)
+ppdb-upload-foto-php-mysql/
+ppdb-web/
+
+# Berkas unggahan pendaftar: jangan pernah masuk repo.
+# Struktur folder tetap terjaga lewat .gitkeep dan .htaccess.
+ppdb-smk/uploads/*
+!ppdb-smk/uploads/.gitkeep
+!ppdb-smk/uploads/.htaccess
+!ppdb-smk/uploads/foto/
+ppdb-smk/uploads/foto/*
+!ppdb-smk/uploads/foto/.gitkeep
+!ppdb-smk/uploads/foto/.htaccess
+
+# Kredensial dan konfigurasi lokal
+.env
+.env.*
+!.env.example
+ppdb-smk/config/database.local.php
+*.key
+*.pem
+
+# Backup database, log, dan berkas sementara
+*.log
+*.bak
+*.tmp
+*.cache
+*dump*.sql
+
+# Editor dan berkas sementara OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
