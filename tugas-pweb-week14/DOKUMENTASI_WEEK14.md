@@ -264,8 +264,9 @@ Cakupan skenario:
 | 3. Endpoint PDF | Tiap role × tiap laporan: HTTP 200, byte pertama `%PDF-`, `Content-Type`, nama berkas saat diunduh, dan berkas ditutup rapi (`%%EOF`). |
 | 4. Filter | Jumlah baris PDF = jumlah baris HTML untuk tiap filter status; filter tidak dikenal diabaikan. |
 | 5. Bukti pendaftaran | Siswa mengunduh bukti miliknya; `id_siswa` di URL diabaikan; NISN siswa lain tidak bocor; petugas ditolak; siswa tanpa pendaftaran menerima 404. |
-| 6. Pemeriksaan statis | Tidak ada base path atau tahun ajaran hardcoded, konsisten memakai PDO, skrip PDF bebas header/footer HTML, `license.txt` dan 14 font FPDF ada, seluruh berkas PHP lolos `php -l`. |
+| 6. Pemeriksaan statis | Tidak ada base path atau tahun ajaran hardcoded, konsisten memakai PDO, skrip PDF bebas header/footer HTML, `license.txt` dan 14 font FPDF ada, seluruh berkas PHP diawali tag pembuka `<?php`, seluruh berkas PHP lolos `php -l`, dan halaman HTML tidak memuat kode PHP mentah. |
 | 7. Pagination | Laporan beberapa halaman: header kolom tepat sekali per halaman, baris tidak terbelah, blok tanda tangan ada, bukti pendaftaran satu halaman. |
+| 7b. Geometri tata letak PDF | `tools/pdf_geom.php` memeriksa teks keluar area cetak, teks melewati kolomnya, dua teks bertumpuk, dan garis kisi keluar area pada keempat PDF yang dihasilkan aplikasi. Uji mandiri `tools/pdf_geom_selftest.php` memastikan pemeriksa menolak tata letak yang sengaja rusak, menerima tata letak rapi, memuat seluruh 14 font inti FPDF, dan menghitung lebar teks dengan metrik font yang tepat. |
 | 8. Batas baris | Jumlah baris pada layar dan PDF mengikuti batas; pemberitahuan pemotongan muncul di layar dan di PDF. |
 | 9. Konsistensi | Filter jurusan, filter tanpa hasil, Data Siswa PDF = halaman data siswa, rekapitulasi PDF = kartu statistik, isi bukti pendaftaran. |
 

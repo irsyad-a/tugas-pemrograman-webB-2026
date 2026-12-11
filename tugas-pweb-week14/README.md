@@ -387,8 +387,10 @@ Enam tabel dengan relasi foreign key:
 | [ppdb-smk/db_migration_week13.sql](ppdb-smk/db_migration_week13.sql) | Migrasi 4 role, status akun, dan seed akun panitia/verifikator. |
 | [ppdb-smk/config/app.example.php](ppdb-smk/config/app.example.php) | Template konfigurasi lokal aplikasi (`APP_BASE` manual). |
 | [ppdb-smk/config/database.example.php](ppdb-smk/config/database.example.php) | Template konfigurasi database lokal. |
-| [tools/test_week14.sh](tools/test_week14.sh) | Skrip pengujian otomatis: login per role, hak akses, filter, konsistensi angka PDF–HTML, pagination multi-halaman, dan batas baris. |
+| [tools/test_week14.sh](tools/test_week14.sh) | Skrip pengujian otomatis: login per role, hak akses, filter, konsistensi angka PDF–HTML, pagination multi-halaman, geometri tata letak PDF, dan batas baris. |
 | [tools/test_regresi_week13.sh](tools/test_regresi_week13.sh) | Skrip regresi fitur Week 13 (login 4 role, RBAC, CRUD manajemen pengguna, akses berkas foto) terhadap aplikasi Week 14. |
+| [tools/pdf_geom.php](tools/pdf_geom.php) | Pemeriksa geometri tata letak PDF: teks keluar area cetak, teks melewati kolomnya, teks bertumpuk, dan garis kisi keluar area. |
+| [tools/pdf_geom_selftest.php](tools/pdf_geom_selftest.php) | Uji mandiri pemeriksa geometri, supaya "OK" dari pemeriksa bukan tanpa arti. |
 
 ---
 
