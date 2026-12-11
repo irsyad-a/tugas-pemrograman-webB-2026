@@ -1,0 +1,49 @@
+# Agent tooling (Claude Code): skills, commands, settings, dan policy agent.
+# Tidak relevan untuk pengguna repo, jadi tidak ikut di-commit.
+.claude/
+CLAUDE.md
+.impeccable/
+
+# Riwayat sesi agen dan dokumen rencana/daftar tugas kerja lokal (agen),
+# tidak ikut di-commit.
+history/
+tasks/
+
+# Dokumen internal (panduan deploy & deskripsi lampiran) — hanya untuk
+# penggunaan pribadi, tidak pernah masuk repo maupun server hosting.
+PANDUAN_DEPLOY.md
+DESKRIPSI_PROJECT.md
+
+# Berkas unggahan pendaftar: jangan pernah masuk repo.
+# Struktur folder tetap terjaga lewat .gitkeep dan .htaccess.
+ppdb-smk/uploads/*
+!ppdb-smk/uploads/.gitkeep
+!ppdb-smk/uploads/.htaccess
+!ppdb-smk/uploads/foto/
+ppdb-smk/uploads/foto/*
+!ppdb-smk/uploads/foto/.gitkeep
+!ppdb-smk/uploads/foto/.htaccess
+
+# Kredensial dan konfigurasi lokal
+.env
+.env.*
+!.env.example
+ppdb-smk/config/database.local.php
+ppdb-smk/config/app.local.php
+*.key
+*.pem
+
+# Backup database, log, dan berkas sementara
+*.log
+*.bak
+*.tmp
+*.cache
+*dump*.sql
+
+# Editor dan berkas sementara OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
