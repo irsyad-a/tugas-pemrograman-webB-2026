@@ -1,5 +1,6 @@
+<?php
 require_once __DIR__ . '/../config/app.php';
-
+?>
   <footer class="site-footer">
     <div class="footer-brand">
       <span class="footer-mark" aria-hidden="true">⌂</span>

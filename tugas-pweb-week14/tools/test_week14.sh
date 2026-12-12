@@ -371,6 +371,23 @@ cek "tahun ajaran memakai konstanta" "$n" "0"
 n=$(grep -rn "mysqli_" --include=*.php "$APP" | wc -l | tr -d ' ')
 cek "konsisten memakai PDO, bukan mysqli" "$n" "0"
 
+# Setiap berkas PHP harus diawali tag pembuka <?php. Tanpa itu, baris PHP
+# pertama bocor ke HTML dan tampil sebagai teks mentah di halaman.
+n=0
+while IFS= read -r f; do
+    [ "$(head -c 5 "$f" | tr -d '\r')" = "<?php" ] || {
+        n=$((n+1)); printf '          tanpa tag pembuka <?php: %s\n' "$f"
+    }
+done < <(find "$APP" -name '*.php' -not -path "$APP/lib/*")
+cek "semua berkas PHP diawali tag pembuka <?php" "$n" "0"
+
+# Halaman HTML tidak boleh memuat kode PHP mentah (mis. "require_once").
+n=0
+for u in "/" "/auth/login.php" "/auth/register.php"; do
+    n=$((n + $(curl -s "$BASE$u" | grep -c "require_once")))
+done
+cek "halaman HTML tidak memuat kode PHP mentah" "$n" "0"
+
 n=$(grep -rln "includes/header.php\|includes/footer.php" \
         --include=*.pdf.php "$APP" | wc -l | tr -d ' ')
 cek "skrip PDF tidak memuat header/footer HTML" "$n" "0"
