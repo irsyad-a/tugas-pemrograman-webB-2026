@@ -6,7 +6,11 @@ Aplikasi web Penerimaan Peserta Didik Baru (PPDB) Online untuk SMK Nusantara, di
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)](ppdb-smk/db_ppdb_smk.sql)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)](ppdb-smk/includes/header.php)
 
-> Status: **Aktif dikembangkan (Week 14)**. Alur registrasi, login, biodata, pendaftaran jurusan, unggah pas foto pendaftar, verifikasi, dan manajemen pengguna berjalan. Week 14 menambahkan laporan PDF (3 jenis laporan + pratinjau/unduh), bukti pendaftaran PDF untuk siswa, konfigurasi terpusat `APP_BASE`/`APP_TAHUN_AJARAN`, serta pagination PDF multi-halaman yang rapi. Modul unggah berkas selain pas foto (KK, akta, rapor), seleksi peringkat, dan ekspor Excel/CSV belum tersedia.
+> Status: **Aktif dikembangkan (Week 14)**. Alur registrasi, login, biodata, pendaftaran jurusan, unggah pas foto pendaftar, verifikasi, dan manajemen pengguna berjalan. Week 14 menambahkan laporan PDF (3 jenis laporan + pratinjau/unduh), bukti pendaftaran PDF untuk siswa, konfigurasi terpusat `APP_BASE`/`APP_TAHUN_AJARAN`, pagination PDF multi-halaman yang rapi, serta pemeriksa geometri tata letak PDF (`tools/pdf_geom.php`) beserta uji mandirinya. Modul unggah berkas selain pas foto (KK, akta, rapor), seleksi peringkat, dan ekspor Excel/CSV belum tersedia.
+>
+> Pengujian otomatis: **109 skenario** Week 14 (`tools/test_week14.sh`) dan **29 skenario** regresi Week 13 (`tools/test_regresi_week13.sh`) lulus tanpa kegagalan, ditambah 8 assertions pada uji mandiri pemeriksa geometri.
+>
+> Week 14 juga menutup dua cacat pada modul di atas: tautan Detail dan Edit pada manajemen pengguna kini selalu membawa `id_user` sehingga halaman tujuan tahu pengguna mana yang dimaksud, dan warna teks putih milik baris judul kolom tabel dipulihkan kembali setelah header selesai digambar sehingga baris data pertama pada laporan PDF tidak lagi tercetak putih di atas kertas putih dan tampil kosong.
 
 ---
 
@@ -45,6 +49,14 @@ Repo ini merupakan bagian dari kumpulan tugas Mata Kuliah Pemrograman Web B 2026
 5. Dokumen PDF memakai kop teks (tanpa logo), footer "Halaman X dari Y", dan karakter UTF-8 dikonversi ke Latin-1 agar teks Indonesia beraksen tetap terbaca.
 6. Pagination PDF multi-halaman: baris judul kolom tabel diulang tepat satu kali pada setiap halaman, baris data tidak pernah terbelah antarhalaman, dan blok tanda tangan selalu utuh dalam satu halaman.
 7. Daftar laporan dibatasi 5000 baris (konstanta `LAPORAN_MAX_BARIS`); bila data lebih banyak, halaman dan PDF menampilkan pemberitahuan pemotongan beserta jumlah data sebenarnya.
+8. Warna teks pada tabel PDF diatur eksplisit: baris judul kolom memakai teks putih di atas sel biru, sedangkan isi tabel memakai teks gelap di atas sel putih. Warna dan font header dipulihkan setelah header selesai digambar, sehingga baris data pertama pun tidak pernah tercetak putih di atas kertas putih.
+
+**Pemeriksa geometri tata letak PDF (Week 14)**
+
+1. [tools/pdf_geom.php](tools/pdf_geom.php) membaca stream konten PDF hasil FPDF lalu memeriksa enam aturan: teks tidak keluar area cetak, teks tidak melewati kolomnya, dua teks pada satu garis dasar tidak bertumpuk, garis dasar teks berada di dalam pita baris yang memuatnya, garis kisi tidak keluar area, dan setiap teks putih berada di atas sel berlatar berwarna (putih di atas putih tidak terlihat).
+2. Lebar teks dihitung dengan metrik font FPDF yang sama persis dengan yang dipakai saat menggambar, sehingga pemeriksaan tidak bergantung pada perkiraan.
+3. [tools/pdf_geom_selftest.php](tools/pdf_geom_selftest.php) adalah uji mandiri pemeriksa: ia membuat PDF yang sengaja rusak dan memastikan pemeriksa menolaknya, sekaligus memastikan PDF yang benar diterima. Tanpa uji ini, "OK" dari pemeriksa tidak berarti apa-apa.
+4. Pemeriksa dijalankan pada keempat PDF yang dihasilkan aplikasi (tiga laporan + bukti pendaftaran) di dalam `tools/test_week14.sh`, sehingga regresi tata letak langsung tertangkap saat pengujian.
 
 **Keamanan dasar dan unggahan file**
 
@@ -64,6 +76,7 @@ Repo ini merupakan bagian dari kumpulan tugas Mata Kuliah Pemrograman Web B 2026
 5. Penghapusan akun dibatasi: admin tidak dapat menghapus akunnya sendiri, admin aktif terakhir tidak dapat dinonaktifkan, dan akun yang masih memiliki data pendaftaran hanya dapat dinonaktifkan agar riwayat siswa tetap utuh.
 6. Manajemen pengguna dilengkapi pencarian (nama, email, id pengguna) serta filter berdasarkan role dan status akun.
 7. Form pendaftaran publik selalu membuat akun dengan role `siswa`; role tidak pernah diambil dari input pengguna.
+8. Tautan Detail dan Edit pada daftar pengguna selalu menyertakan `id_user` sebagai parameter query, sehingga halaman [admin/users/detail.php](ppdb-smk/admin/users/detail.php) dan [admin/users/edit.php](ppdb-smk/admin/users/edit.php) menampilkan data akun yang benar. Tanpa parameter tersebut halaman tujuan menampilkan pesan "Pengguna tidak ditemukan".
 
 ---
 
@@ -342,7 +355,10 @@ Pengujian memakai database uji terpisah (`db_ppdb_smk_test`); database produksi
 export PATH="$PATH:/c/xampp/mysql/bin"
 bash tools/test_week14.sh          # fitur Week 14
 bash tools/test_regresi_week13.sh  # regresi fitur Week 13
+php tools/pdf_geom_selftest.php    # uji mandiri pemeriksa geometri PDF
 ```
+
+Hasil terakhir: 109 skenario Week 14, 29 skenario regresi Week 13, dan 8 assertions uji mandiri geometri — seluruhnya lulus.
 
 Rincian skenario dan cara mengubah batas baris ada di
 [DOKUMENTASI_WEEK14.md](DOKUMENTASI_WEEK14.md#7-pengujian-otomatis).
@@ -373,6 +389,7 @@ Enam tabel dengan relasi foreign key:
 5. Akun yang dinonaktifkan akan ditolak saat login, tetapi sesi yang sudah aktif sebelum akun dinonaktifkan tidak langsung dihentikan; pengguna perlu keluar (logout) terlebih dahulu.
 6. Halaman laporan dan PDF membatasi daftar pada 5000 baris. Rekapitulasi tetap menghitung seluruh data yang cocok dengan filter, sedangkan daftar baris dipangkas dan diberi pemberitahuan jumlah data sebenarnya.
 7. Kuota jurusan belum ditegakkan otomatis saat status pendaftaran diubah menjadi `Diterima`.
+8. Pemeriksa geometri PDF ([tools/pdf_geom.php](tools/pdf_geom.php)) hanya memahami stream yang dihasilkan FPDF; PDF dari pustaka lain (misalnya TCPDF atau ReportLab) berada di luar lingkup pengujian.
 
 ---
 
@@ -389,7 +406,7 @@ Enam tabel dengan relasi foreign key:
 | [ppdb-smk/config/database.example.php](ppdb-smk/config/database.example.php) | Template konfigurasi database lokal. |
 | [tools/test_week14.sh](tools/test_week14.sh) | Skrip pengujian otomatis: login per role, hak akses, filter, konsistensi angka PDF–HTML, pagination multi-halaman, geometri tata letak PDF, dan batas baris. |
 | [tools/test_regresi_week13.sh](tools/test_regresi_week13.sh) | Skrip regresi fitur Week 13 (login 4 role, RBAC, CRUD manajemen pengguna, akses berkas foto) terhadap aplikasi Week 14. |
-| [tools/pdf_geom.php](tools/pdf_geom.php) | Pemeriksa geometri tata letak PDF: teks keluar area cetak, teks melewati kolomnya, teks bertumpuk, dan garis kisi keluar area. |
+| [tools/pdf_geom.php](tools/pdf_geom.php) | Pemeriksa geometri tata letak PDF: teks keluar area cetak, teks melewati kolomnya, teks bertumpuk, garis kisi keluar area, dan teks putih yang tidak berada di atas sel berlatar (putih di atas putih). |
 | [tools/pdf_geom_selftest.php](tools/pdf_geom_selftest.php) | Uji mandiri pemeriksa geometri, supaya "OK" dari pemeriksa bukan tanpa arti. |
 
 ---

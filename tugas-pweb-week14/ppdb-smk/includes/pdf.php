@@ -270,6 +270,13 @@ class PdfReport extends FPDF
         }
 
         $this->SetY($top + $this->headerHeight);
+
+        // Pulihkan font dan warna teks: header memakai font tebal dan teks
+        // putih, sedangkan isi tabel harus memakai font reguler dan teks
+        // gelap. Tanpa ini, baris data pertama digambar putih di atas putih
+        // sehingga tidak terlihat.
+        $this->SetFont('Helvetica', '', 9);
+        $this->SetTextColor(16, 43, 97);
     }
 
     /** Baris judul kolom + jarak kosong di bawahnya. */

@@ -490,6 +490,35 @@ else
     gagal "geometri tata letak bukti pendaftaran rapi" "$(tail -n 5 "$TMP/geom.out" | tr '\n' ' ')"
 fi
 
+# Regresi baris pertama kosong: header tabel dulu tidak memulihkan warna
+# teks, sehingga baris data pertama digambar putih di atas kertas putih dan
+# tidak terlihat. Pemeriksa harus melaporkan adanya teks putih tanpa latar.
+out="$TMP/geom-pendaftaran"
+unduh_pdf "$TMP/admin.jar" "/admin/laporan/pendaftaran.pdf.php" "$out" >/dev/null
+if php "$ROOT/tools/pdf_geom.php" "$out.pdf" > "$TMP/geom.out" 2>&1 \
+    && ! grep -qi 'putih' "$TMP/geom.out"; then
+    lulus "baris data pertama PDF pendaftar terlihat (tidak ada teks putih tanpa latar)"
+else
+    gagal "baris data pertama PDF pendaftar terlihat" \
+        "$(tail -n 5 "$TMP/geom.out" | tr '\n' ' ')"
+fi
+
+# Baris pertama PDF harus berisi data yang benar, bukan sekadar ada.
+first_db=$("$MYSQL" -u root -N -B -e "
+    SELECT p.no_pendaftaran
+      FROM \`$DB_UJI\`.pendaftaran p
+      JOIN \`$DB_UJI\`.siswa   s ON s.id_siswa   = p.id_siswa
+      JOIN \`$DB_UJI\`.jurusan j ON j.id_jurusan = p.id_jurusan
+     WHERE p.tahun_ajaran='2026/2027'
+     ORDER BY j.kode_jurusan, p.no_pendaftaran
+     LIMIT 1;" 2>/dev/null)
+first_pdf=$(php "$ROOT/tools/pdf_teks.php" "$out.pdf" 2>/dev/null | grep -m1 '^PPDB-')
+if [ -n "$first_db" ] && [ "$first_db" = "$first_pdf" ]; then
+    lulus "baris pertama PDF pendaftar memuat data yang benar (no. $first_db)"
+else
+    gagal "baris pertama PDF pendaftar memuat data yang benar" "db='$first_db' pdf='$first_pdf'"
+fi
+
 # =============================================================================
 # 8. Batas baris laporan
 # =============================================================================

@@ -90,9 +90,9 @@ include __DIR__ . '/../includes/topbar.php';
               <td><?= e($a['kode_jurusan']) ?></td>
               <td>
                 <?php if ($a['foto_id']): ?>
-                  <a href="<?= e(url('admin/lihat-foto.php')) ?>"?id=<?= (int)$a['foto_id'] ?>
+                  <a href="<?= e(url('admin/lihat-foto.php')) ?>?id=<?= (int)$a['foto_id'] ?>"
                      target="_blank" rel="noopener" title="Lihat foto <?= e($a['nama_lengkap']) ?>">
-                    <img src="<?= e(url('admin/lihat-foto.php')) ?>"?id=<?= (int)$a['foto_id'] ?>
+                    <img src="<?= e(url('admin/lihat-foto.php')) ?>?id=<?= (int)$a['foto_id'] ?>"
                          alt="Foto <?= e($a['nama_lengkap']) ?>"
                          class="admin-foto-thumb"
                          loading="lazy">

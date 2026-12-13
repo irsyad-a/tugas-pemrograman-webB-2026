@@ -266,7 +266,7 @@ Cakupan skenario:
 | 5. Bukti pendaftaran | Siswa mengunduh bukti miliknya; `id_siswa` di URL diabaikan; NISN siswa lain tidak bocor; petugas ditolak; siswa tanpa pendaftaran menerima 404. |
 | 6. Pemeriksaan statis | Tidak ada base path atau tahun ajaran hardcoded, konsisten memakai PDO, skrip PDF bebas header/footer HTML, `license.txt` dan 14 font FPDF ada, seluruh berkas PHP diawali tag pembuka `<?php`, seluruh berkas PHP lolos `php -l`, dan halaman HTML tidak memuat kode PHP mentah. |
 | 7. Pagination | Laporan beberapa halaman: header kolom tepat sekali per halaman, baris tidak terbelah, blok tanda tangan ada, bukti pendaftaran satu halaman. |
-| 7b. Geometri tata letak PDF | `tools/pdf_geom.php` memeriksa teks keluar area cetak, teks melewati kolomnya, dua teks bertumpuk, dan garis kisi keluar area pada keempat PDF yang dihasilkan aplikasi. Uji mandiri `tools/pdf_geom_selftest.php` memastikan pemeriksa menolak tata letak yang sengaja rusak, menerima tata letak rapi, memuat seluruh 14 font inti FPDF, dan menghitung lebar teks dengan metrik font yang tepat. |
+| 7b. Geometri tata letak PDF | `tools/pdf_geom.php` memeriksa teks keluar area cetak, teks melewati kolomnya, dua teks bertumpuk, garis kisi keluar area, dan teks putih yang tidak berada di atas sel berlatar (putih di atas putih) pada keempat PDF yang dihasilkan aplikasi. Uji mandiri `tools/pdf_geom_selftest.php` memastikan pemeriksa menolak tata letak yang sengaja rusak, menerima tata letak rapi, memuat seluruh 14 font inti FPDF, menghitung lebar teks dengan metrik font yang tepat, menolak teks putih tanpa latar, dan menerima teks putih di atas sel biru maupun teks gelap di atas kertas putih. |
 | 8. Batas baris | Jumlah baris pada layar dan PDF mengikuti batas; pemberitahuan pemotongan muncul di layar dan di PDF. |
 | 9. Konsistensi | Filter jurusan, filter tanpa hasil, Data Siswa PDF = halaman data siswa, rekapitulasi PDF = kartu statistik, isi bukti pendaftaran. |
 
@@ -300,6 +300,26 @@ Skrip ini memakai database uji sendiri (`db_ppdb_smk_test`) dan port
 
 `tools/pdf_teks.php` mengekstrak teks dari PDF untuk memeriksa isi (nomor
 pendaftaran, jumlah baris, blok tanda tangan).
+
+`tools/pdf_geom.php` memeriksa posisi tata letak, bukan hanya strukturnya.
+Pemeriksa membaca stream konten, melacak warna yang berlaku (warna isi sel
+dan warna teks, masing-masing di dalam scope `q ... Q`), lalu memastikan:
+
+- teks tidak keluar area cetak dan tidak melewati kolomnya,
+- dua teks pada satu garis dasar tidak bertumpuk,
+- garis dasar teks berada di dalam pita baris yang memuatnya,
+- garis kisi tabel tidak keluar area,
+- setiap teks putih berada di atas sel berlatar berwarna; teks putih tanpa
+  sel berlatar berarti putih di atas putih dan tidak terlihat.
+
+Aturan terakhir inilah yang menangkap bug baris data pertama yang kosong:
+header tabel memakai teks putih, dan bila warna itu tidak dipulihkan,
+baris data pertama ikut tercetak putih di atas kertas putih.
+
+Uji mandirinya ada di `tools/pdf_geom_selftest.php`: pemeriksa harus menolak
+PDF yang sengaja rusak (termasuk PDF dengan teks putih tanpa latar), dan
+menerima PDF dengan teks putih di atas sel biru maupun teks gelap di atas
+kertas putih.
 
 Keterbatasan: pemeriksaan ini bersifat struktural (posisi, isi, penanda).
 Tidak ada perender visual (raster) yang dipakai, sehingga hasil gambar akhir

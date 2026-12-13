@@ -140,9 +140,9 @@ include __DIR__ . '/../../includes/topbar.php';
               </td>
               <td>
                 <a class="btn-ppdb btn-outline" style="padding:5px 10px;font-size:11px"
-                   href="<?= e(url('admin/users/detail.php')) ?>"?id=<?= (int)$u['id_user'] ?>>Detail</a>
+                   href="<?= e(url('admin/users/detail.php')) ?>?id=<?= (int)$u['id_user'] ?>">Detail</a>
                 <a class="btn-ppdb btn-outline" style="padding:5px 10px;font-size:11px"
-                   href="<?= e(url('admin/users/edit.php')) ?>"?id=<?= (int)$u['id_user'] ?>>Edit</a>
+                   href="<?= e(url('admin/users/edit.php')) ?>?id=<?= (int)$u['id_user'] ?>">Edit</a>
 
                 <?php if ((int)$u['jml_relasi'] > 0): ?>
                   <!-- Akun yang punya data terkait tidak boleh dihapus permanen. -->

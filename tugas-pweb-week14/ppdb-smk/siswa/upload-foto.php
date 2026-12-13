@@ -252,7 +252,7 @@ include __DIR__ . '/../includes/topbar.php';
 
           <?php if ($foto): ?>
             <img class="foto-preview-img"
-                 src="<?= e(url('siswa/lihat-foto.php')) ?>"?id=<?= (int)$foto['id_berkas'] ?>
+                 src="<?= e(url('siswa/lihat-foto.php')) ?>?id=<?= (int)$foto['id_berkas'] ?>"
                  alt="Pas foto pendaftar">
           <?php else: ?>
             <div class="foto-placeholder">

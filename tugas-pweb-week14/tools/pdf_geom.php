@@ -12,6 +12,8 @@
  *   4. Garis dasar teks berada di dalam pita baris (baris tabel) yang
  *      memuatnya, sehingga teks tidak menabrak baris di atas atau di bawah.
  *   5. Garis kisi tabel tidak keluar dari area cetak.
+ *   6. Teks berwarna putih selalu berada di atas sel berlatar; tanpa latar
+ *      teks putih tidak terlihat (putih di atas putih).
  *
  * Lebar teks dihitung memakai FPDF::GetStringWidth() dari lib/fpdf, jadi
  * angkanya sama persis dengan yang dipakai FPDF saat menggambar.
@@ -228,6 +230,203 @@ function uraiHalaman(string $isi): array {
     return ['teks' => $teks, 'kotak' => $kotak, 'garis' => $garis];
 }
 
+/**
+ * (6) Teks putih harus berada di atas sel berlatar.
+ *
+ * FPDF menggambar sel berlatar sebagai "x y w h re B" (isi + garis) dan
+ * teksnya sebagai "q <warna> rg BT x y Td (...) Tj ET Q". Warna latar sel
+ * berasal dari SetFillColor yang mengeluarkan operator "rg" berdiri
+ * sendiri, sedangkan warna teks keluar di dalam scope "q ... Q" milik sel
+ * itu sendiri.
+ *
+ * Karena teks putih di atas sel berwarna tetap terlihat, pemeriksa tidak
+ * bisa hanya mencari "teks putih". Yang diperiksa adalah: apakah teks
+ * putih itu berdiri di atas sel berlatar yang warnanya bukan putih.
+ * Kalau tidak ada sel berlatar, teks putih berada di atas kertas putih
+ * dan tidak terlihat sama sekali.
+ *
+ * @return array<int,string> daftar pelanggaran
+ */
+function periksaTeksPutih(string $isi): array
+{
+    $violasi = [];
+    $kotak   = []; // sel berlatar yang sudah digambar (urutan stream)
+
+    foreach (uraiPeristiwaPdf($isi) as $p) {
+        if ($p['tipe'] === 'kotak') {
+            $kotak[] = $p;
+            continue;
+        }
+        if ($p['tipe'] !== 'teks' || !warnaPutih($p['warna'])) {
+            continue;
+        }
+
+        // Latar teks = sel berlatar terakhir yang memuat garis dasar teks.
+        $latar = null;
+        foreach ($kotak as $k) {
+            if ($k['x1'] - 1.0 <= $p['x'] && $p['x'] <= $k['x2'] + 1.0
+                && $k['y1'] - 1.0 <= $p['y'] && $p['y'] <= $k['y2'] + 1.0) {
+                $latar = $k;
+            }
+        }
+
+        if ($latar !== null && !warnaPutih($latar['warna'])) {
+            continue; // teks putih di atas sel berwarna: terlihat, boleh
+        }
+
+        $violasi[] = $latar === null
+            ? sprintf('teks putih tanpa sel berlatar (tidak terlihat): "%s"', substr($p['t'], 0, 40))
+            : sprintf('teks putih di atas sel berlatar putih (tidak terlihat): "%s"', substr($p['t'], 0, 40));
+    }
+
+    return $violasi;
+}
+
+/** True bila warna (r, g, b) dianggap putih. */
+function warnaPutih(array $warna): bool
+{
+    return $warna[0] > 0.99 && $warna[1] > 0.99 && $warna[2] > 0.99;
+}
+
+/**
+ * Urai stream konten menjadi daftar peristiwa: perubahan warna, sel
+ * berlatar, dan teks beserta warna teksnya.
+ *
+ * String literal dilindungi lebih dulu (diganti penanda), supaya huruf di
+ * dalam teks seperti "q", "Q", atau "rg" tidak dibaca sebagai operator PDF.
+ *
+ * @return array<int,array{tipe:string,x:float,y:float,x1:float,x2:float,y1:float,y2:float,warna:array,t:string}>
+ */
+function uraiPeristiwaPdf(string $isi): array
+{
+    // --- 1. Lindungi string literal -------------------------------------
+    $string = [];
+    $isi    = preg_replace_callback(
+        '/\((?:[^()\\\\]|\\\\.)*\)/',
+        static function ($m) use (&$string) {
+            $string[] = $m[0];
+            return '@@STR' . (count($string) - 1) . '@@';
+        },
+        $isi
+    );
+
+    // --- 2. Kumpulkan peristiwa sesuai urutan kemunculannya --------------
+    // Nama grup dipakai agar tiap cabangnya jelas; grup yang tidak muncul
+    // bernilai null.
+    $pola = '/
+        (?<scope>q)\s+(?<sr>[\d.]+)\s+(?<sg>[\d.]+)\s+(?<sb>[\d.]+)\s+rg\b
+      | (?<scopeG>q)\s+(?<sg1>[01](?:\.\d+)?)\s+g\b
+      | (?<ir>[\d.]+)\s+(?<ig>[\d.]+)\s+(?<ib>[\d.]+)\s+rg\b
+      | (?<kx>-?[\d.]+)\s+(?<ky>-?[\d.]+)\s+(?<kw>-?[\d.]+)\s+(?<kh>-?[\d.]+)\s+re\s+(?<kop>[fB])\b
+      | BT\s+(?<tx>-?[\d.]+)\s+(?<ty>-?[\d.]+)\s+Td\s+(?<tstr>@@STR\d+@@)\s+Tj\s*ET
+      | (?<hitam>[01](?:\.\d+)?)\s+g\b
+      | (?<tutup>\bQ\b)
+    /x';
+
+    preg_match_all($pola, $isi, $temu, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
+
+    // --- 3. Jalankan mesin keadaan --------------------------------------
+    // Warna isi bawaan FPDF adalah hitam ("0 g"); warna itu berlaku sampai
+    // diganti SetFillColor, dan teks memakai warna isi itu juga selama
+    // FPDF tidak perlu menuliskan warna teks secara eksplisit.
+    $warna     = [0.0, 0.0, 0.0];
+    $tumpukan  = [];
+    $peristiwa = [];
+
+    foreach ($temu as $m) {
+        $scope = $m['scope'] ?? null;
+        $ir    = $m['ir']    ?? null;
+        $kx    = $m['kx']    ?? null;
+        $tx    = $m['tx']    ?? null;
+        $hitam = $m['hitam'] ?? null;
+        $tutup = $m['tutup'] ?? null;
+
+        if ($scope !== null) {
+            // Scope "q <warna> rg": warna teks untuk sel ini saja.
+            $tumpukan[] = $warna;
+            $warna = [(float) $m['sr'], (float) $m['sg'], (float) $m['sb']];
+            continue;
+        }
+
+        if (($m['scopeG'] ?? null) !== null) {
+            // Scope "q 0 g": warna teks hitam.
+            $tumpukan[] = $warna;
+            $warna = [0.0, 0.0, 0.0];
+            continue;
+        }
+
+        if ($ir !== null) {
+            // Warna isi (hasil SetFillColor).
+            $warna = [(float) $m['ir'], (float) $m['ig'], (float) $m['ib']];
+            continue;
+        }
+
+        if ($kx !== null) {
+            // Sel berlatar: "x y w h re f|B". Tinggi FPDF selalu negatif
+            // (sumbu y PDF tumbuh ke atas), jadi dinormalkan di sini.
+            $x = (float) $m['kx'];
+            $y = (float) $m['ky'];
+            $w = (float) $m['kw'];
+            $h = (float) $m['kh'];
+            $peristiwa[] = [
+                'tipe'  => 'kotak',
+                'x'     => $x,
+                'y'     => $y,
+                'x1'    => min($x, $x + $w),
+                'x2'    => max($x, $x + $w),
+                'y1'    => min($y, $y + $h),
+                'y2'    => max($y, $y + $h),
+                'warna' => $warna,
+                't'     => '',
+            ];
+            continue;
+        }
+
+        if ($tx !== null) {
+            $peristiwa[] = [
+                'tipe'  => 'teks',
+                'x'     => (float) $m['tx'],
+                'y'     => (float) $m['ty'],
+                'x1'    => 0.0,
+                'x2'    => 0.0,
+                'y1'    => 0.0,
+                'y2'    => 0.0,
+                'warna' => $warna,
+                't'     => ambilTeksPdf($string, (string) $m['tstr']),
+            ];
+            continue;
+        }
+
+        if ($hitam !== null) {
+            $warna = [0.0, 0.0, 0.0];
+            continue;
+        }
+
+        if ($m['tutup'] !== null) {
+            // Scope "q ... Q" ditutup: kembali ke warna sebelumnya.
+            $warna = array_pop($tumpukan) ?? [0.0, 0.0, 0.0];
+            continue;
+        }
+    }
+
+    return $peristiwa;
+}
+
+/**
+ * Ambil isi teks dari penanda string literal "@@STR<n>@@".
+ */
+function ambilTeksPdf(array $string, string $penanda): string
+{
+    if (!preg_match('/@@STR(\d+)@@/', $penanda, $m)) {
+        return '';
+    }
+
+    $asli = $string[(int) $m[1]] ?? '';
+    $asli = substr($asli, 1, -1); // buang tanda kurung pembuka/penutup
+
+    return lepasEscape($asli);
+}
+
 // --- Pemeriksaan -----------------------------------------------------------
 $violasi   = [];
 $jumlahTeks = 0;
@@ -358,6 +557,11 @@ foreach ($halaman as $no => $nomorObj) {
                 break;
             }
         }
+    }
+
+    // (6) Teks putih tanpa sel berlatar tidak terlihat.
+    foreach (periksaTeksPutih($isi) as $v) {
+        $violasi[] = sprintf('halaman %d: %s', $no + 1, $v);
     }
 }
 

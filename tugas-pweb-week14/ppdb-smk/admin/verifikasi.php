@@ -129,9 +129,9 @@ include __DIR__ . '/../includes/topbar.php';
               <td><?= e($p['kode_jurusan']) ?></td>
               <td>
                 <?php if ($p['foto_id']): ?>
-                  <a href="<?= e(url('admin/lihat-foto.php')) ?>"?id=<?= (int)$p['foto_id'] ?>
+                  <a href="<?= e(url('admin/lihat-foto.php')) ?>?id=<?= (int)$p['foto_id'] ?>"
                      target="_blank" rel="noopener" title="Lihat foto <?= e($p['nama_lengkap']) ?>">
-                    <img src="<?= e(url('admin/lihat-foto.php')) ?>"?id=<?= (int)$p['foto_id'] ?>
+                    <img src="<?= e(url('admin/lihat-foto.php')) ?>?id=<?= (int)$p['foto_id'] ?>"
                          alt="Foto <?= e($p['nama_lengkap']) ?>"
                          class="admin-foto-thumb"
                          loading="lazy">

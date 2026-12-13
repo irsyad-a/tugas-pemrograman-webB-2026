@@ -90,7 +90,7 @@ include __DIR__ . '/../../includes/topbar.php';
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
           <a class="btn-ppdb btn-blue" style="padding:8px 16px;font-size:13px"
-             href="<?= e(url('admin/users/edit.php')) ?>"?id=<?= (int)$target['id_user'] ?>>Edit Data</a>
+             href="<?= e(url('admin/users/edit.php')) ?>?id=<?= (int)$target['id_user'] ?>">Edit Data</a>
           <a class="btn-ppdb btn-white" style="padding:8px 16px;font-size:13px;border:1.5px solid var(--line)"
              href="<?= e(url('admin/users/index.php')) ?>">Kembali ke daftar</a>
         </div>

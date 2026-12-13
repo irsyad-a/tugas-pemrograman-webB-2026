@@ -241,6 +241,55 @@ fi
 # =============================================================================
 judul "Skenario 11-12: Admin mengedit dan menghapus pengguna"
 # =============================================================================
+# Tautan Detail dan Edit pada daftar pengguna harus membawa id_user. Tanpa
+# id_user, halaman tujuan tidak tahu pengguna mana yang dimaksud.
+#
+# Catatan: pencarian memakai here-string (<<<), bukan pipe. Isi daftar
+# pengguna bisa berukuran ratusan KB; kalau dialirkan lewat pipe, grep -q
+# menutup pipe lebih dulu dan printf menerima SIGPIPE. Dengan pipefail aktif
+# itu membuat pipeline dianggap gagal walau tautannya sebenarnya benar.
+daftar=$(body "/admin/users/index.php" "$J_ADMIN")
+if grep -q 'users/detail\.php?id=[0-9]' <<< "$daftar" \
+   && grep -q 'users/edit\.php?id=[0-9]' <<< "$daftar"; then
+    lulus "11a. Tautan Detail dan Edit pada daftar pengguna membawa id_user"
+else
+    gagal "11a. Tautan Detail/Edit pada daftar pengguna" "tautan tanpa id_user tidak ditemukan"
+fi
+
+# Tautan untuk pengguna uji harus memakai id_user yang benar, dan kedua
+# halaman tujuan harus terbuka dengan data yang cocok dengan id tersebut.
+if grep -q "users/detail\.php?id=$id_uji" <<< "$daftar" \
+   && grep -q "users/edit\.php?id=$id_uji" <<< "$daftar"; then
+    lulus "11b. Tautan Detail/Edit pengguna uji memakai id_user yang benar (id=$id_uji)"
+else
+    gagal "11b. Tautan Detail/Edit pengguna uji" "id=$id_uji tidak ada di daftar"
+fi
+
+c=$(code "/admin/users/detail.php?id=$id_uji" "$J_ADMIN")
+isi=$(body "/admin/users/detail.php?id=$id_uji" "$J_ADMIN")
+if [ "$c" = "200" ] && ada "$isi" "$EMAIL_UJI" && ada "$isi" "Zulfikar Uji"; then
+    lulus "11c. Halaman Detail pengguna terbuka dan datanya cocok dengan id"
+else
+    gagal "11c. Halaman Detail pengguna" "code=$c email uji tidak tampil di halaman"
+fi
+
+c=$(code "/admin/users/edit.php?id=$id_uji" "$J_ADMIN")
+isi=$(body "/admin/users/edit.php?id=$id_uji" "$J_ADMIN")
+if [ "$c" = "200" ] && ada "$isi" "$EMAIL_UJI"; then
+    lulus "11d. Halaman Edit pengguna terbuka dan datanya cocok dengan id"
+else
+    gagal "11d. Halaman Edit pengguna" "code=$c email uji tidak tampil di halaman"
+fi
+
+# Kontrol negatif: tanpa id_user yang valid, halaman memang harus menolak.
+isi=$(body "/admin/users/detail.php" "$J_ADMIN")
+isi2=$(body "/admin/users/detail.php?id=999999" "$J_ADMIN")
+if ada "$isi" "Pengguna tidak ditemukan" && ada "$isi2" "Pengguna tidak ditemukan"; then
+    lulus "11e. Detail tanpa id / id tak dikenal ditolak (kontrol negatif)"
+else
+    gagal "11e. Kontrol negatif Detail" "pesan 'Pengguna tidak ditemukan' tidak muncul"
+fi
+
 post "/admin/users/edit.php" "$J_ADMIN" "/admin/users/edit.php?id=$id_uji" \
      "id_user=$id_uji" "nama=Zulfikar Uji Edit" "email=$EMAIL_UJI" "role=verifikator" "password=" >/dev/null
 nama_uji=$(sql "SELECT nama FROM users WHERE id_user=$id_uji;")
