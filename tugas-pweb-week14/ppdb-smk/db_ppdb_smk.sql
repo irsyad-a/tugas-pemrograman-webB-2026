@@ -10,15 +10,17 @@ CREATE DATABASE IF NOT EXISTS `db_ppdb_smk`
 USE `db_ppdb_smk`;
 
 -- ------------------------------------------------------------
--- 1. users — akun login (siswa & admin)
+-- 1. users — akun login (admin, panitia, verifikator, siswa)
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `users` (
   `id_user`     INT UNSIGNED    NOT NULL AUTO_INCREMENT,
   `nama`        VARCHAR(128)    NOT NULL,
   `email`       VARCHAR(128)    NOT NULL,
   `password`    VARCHAR(255)    NOT NULL,
-  `role`        ENUM('siswa','admin') NOT NULL DEFAULT 'siswa',
+  `role`        ENUM('admin','panitia','verifikator','siswa') NOT NULL DEFAULT 'siswa',
+  `status`      ENUM('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
   `created_at`  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id_user`),
   UNIQUE KEY `uq_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -124,13 +126,36 @@ CREATE TABLE IF NOT EXISTS `riwayat_status` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ------------------------------------------------------------
--- Akun admin default — ganti password setelah import!
--- Password: admin123 (bcrypt)
+-- Akun default — ganti password setelah import!
+--   admin      : admin@smknusantara.sch.id      / admin123
+--   panitia    : panitia@smknusantara.sch.id    / Panitia123
+--   verifikator: verifikator@smknusantara.sch.id / Verifikator123
+-- Semua password di-hash bcrypt. INSERT memakai "WHERE NOT EXISTS"
+-- supaya import berulang kali tidak menghasilkan error email duplikat.
 -- ------------------------------------------------------------
-INSERT INTO `users` (`nama`, `email`, `password`, `role`) VALUES
-  ('Admin PPDB', 'admin@smknusantara.sch.id',
-   '$2y$10$jfUKUv915jMveSOYZT7Ob./8Wf2ZLuly6zV45hLEvsJmB2SCEgAi6',
-   'admin');
+INSERT INTO `users` (`nama`, `email`, `password`, `role`, `status`)
+SELECT 'Admin PPDB', 'admin@smknusantara.sch.id',
+       '$2y$10$jfUKUv915jMveSOYZT7Ob./8Wf2ZLuly6zV45hLEvsJmB2SCEgAi6',
+       'admin', 'aktif'
+WHERE NOT EXISTS (
+    SELECT 1 FROM `users` WHERE `email` = 'admin@smknusantara.sch.id'
+);
+
+INSERT INTO `users` (`nama`, `email`, `password`, `role`, `status`)
+SELECT 'Panitia PPDB', 'panitia@smknusantara.sch.id',
+       '$2y$12$HSFPsJOFmElySRLOnfq0eemeVHn21zA0IeAOTR6WtGiaOtJd2/VAq',
+       'panitia', 'aktif'
+WHERE NOT EXISTS (
+    SELECT 1 FROM `users` WHERE `email` = 'panitia@smknusantara.sch.id'
+);
+
+INSERT INTO `users` (`nama`, `email`, `password`, `role`, `status`)
+SELECT 'Verifikator PPDB', 'verifikator@smknusantara.sch.id',
+       '$2y$12$fxKAXRuFJdB9MzCgPGqVVe1tZEw9IwztyReGDsZjmEQ8RD6beCpIS',
+       'verifikator', 'aktif'
+WHERE NOT EXISTS (
+    SELECT 1 FROM `users` WHERE `email` = 'verifikator@smknusantara.sch.id'
+);
 
 
 -- ============================================================

@@ -6,6 +6,11 @@
 -- PERINGATAN: jalankan blok backup di bawah sebelum migration.
 -- Migration ini TIDAK menghapus tabel dan TIDAK menghapus data.
 -- Data akun, siswa, pendaftaran, berkas, dan riwayat_status tetap utuh.
+--
+-- CATATAN: migration ini untuk database Week 12 yang SUDAH ADA.
+-- Database yang diimpor dari db_ppdb_smk.sql versi terbaru sudah memuat
+-- skema Week 13 (4 role + status + updated_at) — jangan jalankan file ini
+-- pada database tersebut, karena LANGKAH 1 & 2 akan gagal (kolom sudah ada).
 -- ============================================================
 
 USE `db_ppdb_smk`;
