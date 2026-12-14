@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Registrasi Mahasiswa</title>
+  <meta name="description" content="Latihan JavaScript - Form Registrasi Mahasiswa dengan fitur autocomplete nama.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="page">
+
+    <!-- ============ FORM REGISTRASI ============ -->
+    <main class="card" id="formCard">
+      <header class="card__header">
+        <h1 class="card__title">Form Registrasi Mahasiswa</h1>
+        <p class="card__subtitle">Lengkapi data berikut untuk mendaftarkan diri sebagai mahasiswa.</p>
+      </header>
+
+      <form class="form" id="registrasiForm" novalidate>
+
+        <!-- Nama Mahasiswa (dengan autocomplete) -->
+        <div class="field">
+          <label class="field__label" for="nama">Nama Mahasiswa</label>
+          <div class="field__autocomplete">
+            <input
+              class="field__input"
+              type="text"
+              id="nama"
+              name="nama"
+              placeholder="Ketik nama mahasiswa..."
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="suggestionList">
+            <!-- Dropdown rekomendasi akan diisi oleh JavaScript -->
+            <ul class="suggestions" id="suggestionList" role="listbox" hidden></ul>
+          </div>
+          <p class="field__error" id="namaError" role="alert"></p>
+        </div>
+
+        <!-- NIM -->
+        <div class="field">
+          <label class="field__label" for="nim">NIM</label>
+          <input
+            class="field__input"
+            type="text"
+            id="nim"
+            name="nim"
+            placeholder="Masukkan NIM"
+            inputmode="numeric"
+            autocomplete="off">
+          <p class="field__error" id="nimError" role="alert"></p>
+        </div>
+
+        <!-- Mata Kuliah -->
+        <div class="field">
+          <label class="field__label" for="mataKuliah">Mata Kuliah</label>
+          <select class="field__input field__input--select" id="mataKuliah" name="mataKuliah">
+            <option value="">-- Pilih Mata Kuliah --</option>
+          </select>
+          <p class="field__error" id="mataKuliahError" role="alert"></p>
+        </div>
+
+        <!-- Dosen Pengampu -->
+        <div class="field">
+          <label class="field__label" for="dosenPengampu">Dosen Pengampu</label>
+          <select class="field__input field__input--select" id="dosenPengampu" name="dosenPengampu">
+            <option value="">-- Pilih Dosen Pengampu --</option>
+          </select>
+          <p class="field__error" id="dosenPengampuError" role="alert"></p>
+        </div>
+
+        <button class="btn btn--primary" type="submit" id="submitButton">Submit Registrasi</button>
+      </form>
+    </main>
+
+    <!-- ============ HASIL REGISTRASI ============ -->
+    <section class="card card--result" id="resultCard" hidden>
+      <div class="result__badge" id="resultIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor"
+             stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5"></path>
+        </svg>
+      </div>
+      <h1 class="card__title">Registrasi Berhasil</h1>
+      <p class="card__subtitle">Data Anda telah tercatat. Berikut ringkasan registrasi mahasiswa.</p>
+
+      <dl class="summary">
+        <div class="summary__row">
+          <dt class="summary__key">Nama Mahasiswa</dt>
+          <dd class="summary__value" id="resultNama"></dd>
+        </div>
+        <div class="summary__row">
+          <dt class="summary__key">NIM</dt>
+          <dd class="summary__value" id="resultNim"></dd>
+        </div>
+        <div class="summary__row">
+          <dt class="summary__key">Mata Kuliah</dt>
+          <dd class="summary__value" id="resultMataKuliah"></dd>
+        </div>
+        <div class="summary__row">
+          <dt class="summary__key">Dosen Pengampu</dt>
+          <dd class="summary__value" id="resultDosen"></dd>
+        </div>
+        <div class="summary__row">
+          <dt class="summary__key">Status</dt>
+          <dd class="summary__value"><span class="status">Registrasi Berhasil</span></dd>
+        </div>
+      </dl>
+
+      <div class="result__actions">
+        <button class="btn btn--primary" type="button" id="btnDaftarLagi">Daftar Lagi</button>
+        <button class="btn btn--ghost" type="button" id="btnReset">Reset Form</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
