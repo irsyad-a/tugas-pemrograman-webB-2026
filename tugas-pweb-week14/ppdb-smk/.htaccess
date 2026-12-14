@@ -1,7 +1,29 @@
 # Cegah direktori listing
-Options -Indexes
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
 
 # Lindungi file konfigurasi sensitif
-<FilesMatch "^(database\.php|\.env|\.git)">
-  Require all denied
+<FilesMatch "^(database\.php|database\.local\.php|\.env|\.git)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order Deny,Allow
+    Deny from all
+  </IfModule>
 </FilesMatch>
+
+# Jangan sampai berkas dump SQL / dokumen / arsip ikut terunduh publik
+<FilesMatch "\.(sql|md|docx|zip|txt|bak)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order Deny,Allow
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Catatan: baris `Options -Indexes` di atas butuh dukungan AllowOverride Options.
+# Jika hosting memunculkan HTTP 500, hapus blok IfModule tersebut.

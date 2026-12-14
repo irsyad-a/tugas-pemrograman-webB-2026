@@ -1,2 +1,10 @@
-Deny from all
-
+# Blokir akses langsung ke folder uploads via URL.
+# Isi folder ini hanya boleh dibaca lewat PHP (lihat-foto.php).
+# Gunakan IfModule agar aman di Apache 2.2, 2.4, dan LiteSpeed.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order Deny,Allow
+  Deny from all
+</IfModule>
