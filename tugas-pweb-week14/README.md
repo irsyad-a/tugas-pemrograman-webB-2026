@@ -1,6 +1,6 @@
 # PPDB Online SMK Nusantara (Week 14)
 
-Aplikasi web Penerimaan Peserta Didik Baru (PPDB) Online untuk SMK Nusantara, dibangun menggunakan PHP native tanpa framework dan database MySQL sebagai tugas mata kuliah Pemrograman Web B. Pada pengembangan Week 14, aplikasi Week 13 dikembangkan lebih lanjut dengan menambahkan laporan PDF internal (daftar pendaftar, data siswa, rekapitulasi) dan PDF bukti pendaftaran untuk siswa. Seluruh modul Week 13 — login 4 role, RBAC, dashboard per role, manajemen pengguna, dan unggah pas foto — tetap berjalan tanpa perubahan.
+Aplikasi web Penerimaan Peserta Didik Baru (PPDB) Online untuk SMK Nusantara, dibangun dengan PHP native tanpa framework dan database MySQL sebagai tugas mata kuliah Pemrograman Web B. Week 14 melanjutkan aplikasi Week 13 dengan menambahkan laporan PDF internal (daftar pendaftar, data siswa, rekapitulasi) dan PDF bukti pendaftaran untuk siswa. Modul Week 13, dari login 4 role sampai manajemen pengguna dan unggah pas foto, tetap berjalan tanpa perubahan.
 
 [![PHP](https://img.shields.io/badge/PHP-8.x-777BB4?logo=php&logoColor=white)](ppdb-smk/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)](ppdb-smk/db_ppdb_smk.sql)
@@ -10,7 +10,7 @@ Aplikasi web Penerimaan Peserta Didik Baru (PPDB) Online untuk SMK Nusantara, di
 >
 > Pengujian otomatis: **109 skenario** Week 14 (`tools/test_week14.sh`) dan **29 skenario** regresi Week 13 (`tools/test_regresi_week13.sh`) lulus tanpa kegagalan, ditambah 8 assertions pada uji mandiri pemeriksa geometri.
 >
-> Week 14 juga menutup dua cacat pada modul di atas: tautan Detail dan Edit pada manajemen pengguna kini selalu membawa `id_user` sehingga halaman tujuan tahu pengguna mana yang dimaksud, dan warna teks putih milik baris judul kolom tabel dipulihkan kembali setelah header selesai digambar sehingga baris data pertama pada laporan PDF tidak lagi tercetak putih di atas kertas putih dan tampil kosong.
+> Week 14 juga menutup dua cacat pada modul di atas. Tautan Detail dan Edit pada manajemen pengguna kini selalu membawa `id_user` sehingga halaman tujuan tahu pengguna mana yang dimaksud. Warna teks putih milik baris judul kolom tabel dipulihkan kembali setelah header selesai digambar, sehingga baris data pertama pada laporan PDF tidak lagi tercetak putih di atas kertas putih dan tampil kosong.
 
 ---
 
@@ -172,12 +172,14 @@ tugas-pweb-week14/
 │   ├── pdf_geom.php                      # Pemeriksa geometri tata letak PDF hasil FPDF
 │   ├── pdf_geom_selftest.php             # Uji mandiri pemeriksa geometri
 │   ├── batas_baris.php                   # Pembatas jumlah baris laporan PDF
+│   ├── seed_dummy_foto.php               # Membuat berkas pas foto pengganti untuk data dummy
 │   └── pdf_render_test.php               # Render contoh PDF tanpa database
 └── ppdb-smk/                             # Aplikasi utama PHP + MySQL
     ├── .htaccess                         # Nonaktifkan directory listing, proteksi konfigurasi
     ├── index.php                         # Beranda publik dan pengarah login
-    ├── db_ppdb_smk.sql                   # Skema database, seed awal, dan catatan migrasi Week 12
-    ├── db_migration_week13.sql            # Migrasi 4 role + status akun + seed panitia/verifikator
+    ├── db_ppdb_smk.sql                   # Skema database (sudah termasuk 4 role + status akun), seed awal, dan catatan migrasi Week 12
+    ├── db_migration_week13.sql            # Migrasi 4 role + status akun + seed panitia/verifikator (untuk DB Week 12 yang sudah ada)
+    ├── db_seed_dummy.sql                  # Data dummy: 12 calon siswa beserta pendaftaran, berkas, dan riwayat status
     ├── config/
     │   ├── app.php                       # APP_BASE, APP_TAHUN_AJARAN, APP_NAME, helper url()
     │   ├── app.example.php               # Contoh template konfigurasi lokal aplikasi
@@ -287,6 +289,26 @@ Di PowerShell:
 Get-Content ppdb-smk/db_ppdb_smk.sql -Raw | mysql -u root -p
 ```
 
+Berkas `[ppdb-smk/db_ppdb_smk.sql](ppdb-smk/db_ppdb_smk.sql)` sudah memuat skema
+Week 14 (empat role, kolom status akun, dan seed akun admin, panitia, serta
+verifikator), sehingga instalasi baru langsung dapat login tanpa migrasi tambahan.
+
+**Data dummy (opsional, untuk demo dan uji tampilan):**
+
+[ppdb-smk/db_seed_dummy.sql](ppdb-smk/db_seed_dummy.sql) mengisi 12 calon siswa
+lengkap dengan biodata, pendaftaran, berkas, dan riwayat status. Impor berkas itu
+setelah skema di atas, lalu buat berkas pas fotonya:
+
+```bash
+mysql -u root -p db_ppdb_smk < ppdb-smk/db_seed_dummy.sql
+php tools/seed_dummy_foto.php
+```
+
+Seluruh akun dummy memakai password `Siswa1234`, misalnya
+`ahmad.fauzi.ramadhan@student.smk-nusantara.sch.id`. Berkas foto yang dihasilkan
+skrip tersimpan di `ppdb-smk/uploads/foto/`, folder yang tidak ikut masuk Git.
+Cara menghapus data dummy ada di bagian atas berkas SQL.
+
 **Upgrade dari database Week 11 (database `db_ppdb_smk` sudah ada):**
 
 Jika database Week 11 sudah berisi data pendaftar, jangan menimpa database. Jalankan query `ALTER TABLE` yang tercantum di bagian bawah [ppdb-smk/db_ppdb_smk.sql](ppdb-smk/db_ppdb_smk.sql) pada database `db_ppdb_smk`:
@@ -302,10 +324,10 @@ ALTER TABLE `berkas`
 
 **Upgrade ke Week 13 (login multi-user, RBAC, manajemen pengguna):**
 
-Database Week 12 perlu satu migrasi tambahan: kolom `users.role` diperluas menjadi
-empat role dan ditambahkan kolom status akun. Backup database terlebih dahulu, lalu
-jalankan [ppdb-smk/db_migration_week13.sql](ppdb-smk/db_migration_week13.sql) melalui
-tab **Import** di `phpMyAdmin`, atau melalui terminal:
+Database Week 12 yang **sudah ada** perlu satu migrasi tambahan: kolom `users.role`
+diperluas menjadi empat role dan ditambahkan kolom status akun. Backup database
+terlebih dahulu, lalu jalankan [ppdb-smk/db_migration_week13.sql](ppdb-smk/db_migration_week13.sql)
+melalui tab **Import** di `phpMyAdmin`, atau melalui terminal:
 
 ```bash
 mysql -u root -p < ppdb-smk/db_migration_week13.sql
@@ -400,8 +422,10 @@ Enam tabel dengan relasi foreign key:
 | [PRD_PPDB_Online_SMK_Nusantara.md](PRD_PPDB_Online_SMK_Nusantara.md) | Dokumen kebutuhan produk dalam format Markdown. |
 | [DOKUMENTASI_WEEK14.md](DOKUMENTASI_WEEK14.md) | Dokumentasi fitur laporan PDF, bukti pendaftaran, konfigurasi `APP_BASE`, dan cara mengujinya. |
 | [RANCANGAN_UPGRADE_WEEK14.md](RANCANGAN_UPGRADE_WEEK14.md) | Dokumen rancangan upgrade Week 14: audit, keputusan arsitektur, dan daftar tugas. |
-| [ppdb-smk/db_ppdb_smk.sql](ppdb-smk/db_ppdb_smk.sql) | Skema database lengkap, seed awal, dan query migrasi Week 12. |
+| [ppdb-smk/db_ppdb_smk.sql](ppdb-smk/db_ppdb_smk.sql) | Skema database lengkap (sudah 4 role + status akun), seed awal, dan query migrasi Week 12. |
 | [ppdb-smk/db_migration_week13.sql](ppdb-smk/db_migration_week13.sql) | Migrasi 4 role, status akun, dan seed akun panitia/verifikator. |
+| [ppdb-smk/db_seed_dummy.sql](ppdb-smk/db_seed_dummy.sql) | Data dummy 12 calon siswa beserta pendaftaran, berkas, dan riwayat status, untuk demo dan uji tampilan. |
+| [tools/seed_dummy_foto.php](tools/seed_dummy_foto.php) | Membuat berkas pas foto pengganti untuk baris foto dummy, lalu memperbarui kolom `ukuran_file`. |
 | [ppdb-smk/config/app.example.php](ppdb-smk/config/app.example.php) | Template konfigurasi lokal aplikasi (`APP_BASE` manual). |
 | [ppdb-smk/config/database.example.php](ppdb-smk/config/database.example.php) | Template konfigurasi database lokal. |
 | [tools/test_week14.sh](tools/test_week14.sh) | Skrip pengujian otomatis: login per role, hak akses, filter, konsistensi angka PDF–HTML, pagination multi-halaman, geometri tata letak PDF, dan batas baris. |

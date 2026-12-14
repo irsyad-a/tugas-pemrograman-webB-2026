@@ -373,3 +373,49 @@ Apache.
 - Sistem autentikasi, RBAC, CSRF, dan validasi unggahan foto.
 - Gaya antarmuka (`card-ppdb`, `tbl-ppdb`, `badge-ppdb`, `btn-ppdb`, dan
   seterusnya).
+
+---
+
+## 11. Data Dummy
+
+Untuk mengisi dasbor, laporan, dan halaman verifikasi dengan data yang wajar,
+repo ini menyediakan `ppdb-smk/db_seed_dummy.sql`. Isinya 12 calon siswa: biodata
+lengkap, satu pendaftaran per orang, berkas KK, akta, dan rapor, berkas pas foto,
+serta riwayat perubahan status. Nomor pendaftaran memakai format yang sama dengan
+aplikasi, `PPDB-2026-01001` sampai `PPDB-2026-01012`.
+
+Cara memakainya:
+
+```bash
+mysql -u root -p db_ppdb_smk < ppdb-smk/db_seed_dummy.sql
+php tools/seed_dummy_foto.php
+```
+
+Skrip `tools/seed_dummy_foto.php` menggambar berkas pas foto pengganti untuk
+setiap baris foto dummy, lalu mengisi kolom `berkas.ukuran_file`. Folder
+`ppdb-smk/uploads/foto/` tidak masuk Git, jadi berkas gambar harus dibuat ulang
+setiap kali repo di-clone. Skrip aman dijalankan berulang kali karena berkas yang
+sudah ada tidak ditimpa.
+
+Seluruh akun dummy memakai password `Siswa1234`. Contohnya
+`ahmad.fauzi.ramadhan@student.smk-nusantara.sch.id`.
+
+Sebaran status sengaja dibuat beragam supaya laporan punya isi yang berbeda:
+lima pendaftar diterima, dua diverifikasi, dua ditolak, dan tiga masih menunggu.
+Tiga siswa sengaja belum mengunggah pas foto, satu akun berstatus nonaktif, dan
+dua berkas rapor berstatus `pending` untuk menguji tampilan verifikasi berkas.
+
+Baris dummy memakai id 101 sampai 112 pada tabel `users`, `siswa`, dan
+`pendaftaran`. Menghapus data dummy:
+
+```sql
+DELETE FROM `riwayat_status` WHERE `id_pendaftaran` BETWEEN 101 AND 112;
+DELETE FROM `berkas`         WHERE `id_pendaftaran` BETWEEN 101 AND 112;
+DELETE FROM `pendaftaran`    WHERE `id_pendaftaran` BETWEEN 101 AND 112;
+DELETE FROM `siswa`          WHERE `id_siswa`      BETWEEN 101 AND 112;
+DELETE FROM `users`          WHERE `id_user`       BETWEEN 101 AND 112;
+```
+
+Berkas `db_seed_dummy.sql` boleh dijalankan berulang kali. Berkas dan riwayat
+status untuk pendaftaran dummy dihapus lebih dulu, lalu diisi ulang, sehingga
+hasilnya sama setiap kali impor.
