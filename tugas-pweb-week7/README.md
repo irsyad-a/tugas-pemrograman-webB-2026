@@ -10,13 +10,13 @@ Tugas Pemrograman Web (PWEB) Week 7 — Mendesain halaman website menggunakan **
 
 ## Features
 
-- ✨ **Halaman Konten** — Layout sidebar (col-md-3) + main content (col-md-9) menggunakan Bootstrap Grid System
-- 🔐 **Halaman Login & Register** — Form login/register dengan tab toggle, background overlay, dan form validation
-- 🎨 **Custom Color Palette** — Mengadopsi color tokens dari template Techbar (`#1f3469`, `#e4ab00`, `#283032`, dll.)
-- 📱 **Responsive Design** — Fully responsive menggunakan Bootstrap breakpoints (`col-md-*`, `col-lg-*`)
-- 🎵 **Remix Icon** — Integrasi ikon Remix Icon untuk navigasi dan UI elements
-- 🔤 **Google Fonts (Nunito)** — Tipografi konsisten menggunakan font Nunito (300/400/600/700)
-- 🃏 **Bootstrap Components** — Cards, Accordion, Badges, Buttons, dan lainnya
+- **Halaman Konten** — Layout sidebar (col-md-3) + main content (col-md-9) menggunakan Bootstrap Grid System
+- **Halaman Login & Register** — Form login/register dengan tab toggle, background overlay, dan form validation
+- **Custom Color Palette** — Mengadopsi color tokens dari template Techbar (`#1f3469`, `#e4ab00`, `#283032`, dll.)
+- **Responsive Design** — Fully responsive menggunakan Bootstrap breakpoints (`col-md-*`, `col-lg-*`)
+- **Remix Icon** — Integrasi ikon Remix Icon untuk navigasi dan UI elements
+- **Google Fonts (Nunito)** — Tipografi konsisten menggunakan font Nunito (300/400/600/700)
+- **Bootstrap Components** — Cards, Accordion, Badges, Buttons, dan lainnya
 
 ## Demo
 
@@ -169,11 +169,3 @@ Folder `referensi/` berisi template Techbar asli yang dijadikan acuan desain (co
 
 Bootstrap Grid System menggunakan sistem 12 kolom. Misalnya `col-md-3` berarti 3/12 = 25% lebar layar (untuk sidebar), dan `col-md-9` berarti 9/12 = 75% lebar layar (untuk konten utama). Prefix `md` artinya aturan ini berlaku untuk layar ≥768px.
 </details>
-
-## License
-
-This project is licensed under the MIT License.
-
----
-
-Made with ❤️ untuk Tugas PWEB Week 7 — Bootstrap
